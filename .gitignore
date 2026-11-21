@@ -1,0 +1,3 @@
+# A local workspace that points pbx at ../ while both modules change together.
+go.work
+go.work.sum

@@ -1,0 +1,9 @@
+# gofmt writes LF and reports a CRLF file as unformatted, so a Windows
+# checkout would fail the formatting check on files nobody touched.
+* text=auto
+
+*.go   text eol=lf
+*.mod  text eol=lf
+*.sum  text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
