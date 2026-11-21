@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.0 and pbx/v0.1.0 — 2026-11-21
 
 The first version, phase 2 of the kit plan (`platform/plans/app-kit.md`).
 
