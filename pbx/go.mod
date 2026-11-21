@@ -5,7 +5,7 @@ go 1.27
 require (
 	ganigeorgiev.com/pocketbase/pocketbase v0.41.1
 	github.com/prometheus/client_golang v1.25.0
-	github.com/stone-age-io/kit v0.0.0-20261121192040-adbd3be76739
+	github.com/stone-age-io/kit v0.1.0
 )
 
 require (
