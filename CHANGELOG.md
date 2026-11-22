@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.2.0 — 2026-11-22
+
+- `credskeeper`: moved from `github.com/stone-age-io/services/credskeeper`
+  with its tests, as ADR 0009 in platform-docs decides. The lifecycle is
+  unchanged. API changes from the services package:
+  - `New` returns `(*Keeper, error)`. It checks the `Config` and fills its
+    defaults, so an application that fills `Config` from its own configuration
+    is refused what `ConfigFromEnv` refuses.
+  - `Config.AllowInsecure` replaces reading `PLATFORM_ALLOW_INSECURE` inside
+    the package. `ConfigFromEnv` still reads it.
+  - `WaitForCreds(ctx)` returns once the creds file exists. Call it before the
+    NATS connect, which fails at once on a missing file.
+  - A NATS identity made with `device_key` is served: the keeper makes the key
+    pair, writes the seed beside the creds file as `.nk`, enrolls the public
+    key with `POST /api/me/keys`, and builds the creds file from the
+    platform's JWT. `ErrForeignKey` means the platform holds a key this host
+    did not make, and the `platform` readiness check says how to fix it.
+
 ## v0.1.0 and pbx/v0.1.0 — 2026-11-21
 
 The first version, phase 2 of the kit plan (`platform/plans/app-kit.md`).
