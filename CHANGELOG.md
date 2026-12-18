@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3.0 — 2026-12-18
+
+- `credskeeper`: `Keeper.Get(ctx, path, out)` reads a platform route as the
+  keeper's Thing, with the session the keeper keeps, so an application needs
+  no second login for a route of its own. The history service reads
+  `GET /api/me/inventory` with it (ADR 0010 in platform-docs). It returns
+  `ErrNoSession` before the first sync. On a 401 it syncs once and tries
+  again; any other refusal comes back with the platform's message. `Sync` now
+  runs one at a time, since `Run` and `Get` may both start one.
+
 ## v0.2.0 — 2026-11-22
 
 - `credskeeper`: moved from `github.com/stone-age-io/services/credskeeper`

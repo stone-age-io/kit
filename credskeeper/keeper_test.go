@@ -117,6 +117,17 @@ func (p *fakePlatform) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]string{"creds_file": p.creds, "updated": p.updated})
 	case r.Method == http.MethodPost && r.URL.Path == "/api/me/keys":
 		p.enroll(w, r)
+	case r.Method == http.MethodGet && r.URL.Path == "/api/me/route":
+		// A route of the Thing's own, for Get (get_test.go).
+		p.calls["route"]++
+		if !p.tokens[r.Header.Get("Authorization")] {
+			http.Error(w, `{"message":"The request requires valid record authorization token."}`, http.StatusUnauthorized)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]string{"answer": "for " + r.Header.Get("Authorization")})
+	case r.Method == http.MethodGet && r.URL.Path == "/api/me/forbidden":
+		p.calls["forbidden"]++
+		http.Error(w, `{"message":"this thing may not read this"}`, http.StatusForbidden)
 	default:
 		http.NotFound(w, r)
 	}

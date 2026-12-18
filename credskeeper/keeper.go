@@ -50,11 +50,16 @@ const (
 // password is configured. Setting the password for one start fixes it.
 var ErrNeedPassword = errors.New("the platform session has lapsed and no platform password is set")
 
+// ErrNoSession means Get was called before the first sync saved a session.
+var ErrNoSession = errors.New("no platform session yet: the first sync has not finished")
+
 type Keeper struct {
 	cfg  Config
 	log  *slog.Logger
 	m    *Metrics
 	http *http.Client
+
+	syncMu sync.Mutex // one sync at a time: Run and Get may both start one
 
 	mu       sync.Mutex // guards lastSync and lastErr
 	lastSync time.Time  // last successful sync
@@ -122,7 +127,9 @@ func (k *Keeper) WaitForCreds(ctx context.Context) error {
 
 // Sync runs one sync and records its result for readiness and metrics.
 func (k *Keeper) Sync(ctx context.Context) error {
+	k.syncMu.Lock()
 	changed, err := k.sync(ctx)
+	k.syncMu.Unlock()
 
 	k.mu.Lock()
 	k.lastErr = err
@@ -304,6 +311,32 @@ func (e *httpError) Error() string { return fmt.Sprintf("platform returned %d: %
 func isRejected(err error) bool {
 	var he *httpError
 	return errors.As(err, &he) && (he.status == http.StatusUnauthorized || he.status == http.StatusForbidden)
+}
+
+// Get reads path on the platform as the keeper's Thing, with the session the
+// keeper keeps, and decodes the JSON answer into out. An application calls it
+// for a platform route of its own, such as GET /api/me/inventory, so it needs
+// no second login and no password once the first sync is done (ADR 0010 in
+// platform-docs).
+//
+// It returns ErrNoSession before the first sync has saved a session. When the
+// platform answers 401, the saved token has lapsed: Get syncs once and tries
+// again. Any other refusal, such as a 403 from a route the Thing may not call,
+// is returned as it is, with the platform's message in the error.
+func (k *Keeper) Get(ctx context.Context, path string, out any) error {
+	token := loadSession(k.cfg.SessionFile, k.log).Token
+	if token == "" {
+		return ErrNoSession
+	}
+	err := k.get(ctx, token, path, out)
+	var he *httpError
+	if !errors.As(err, &he) || he.status != http.StatusUnauthorized {
+		return err
+	}
+	if err := k.Sync(ctx); err != nil {
+		return err
+	}
+	return k.get(ctx, loadSession(k.cfg.SessionFile, k.log).Token, path, out)
 }
 
 // RegisterChecks adds the readiness checks for /api/ready to reg.
