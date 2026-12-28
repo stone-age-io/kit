@@ -29,7 +29,7 @@ copied.
 ### `github.com/stone-age-io/kit/pbx`
 
 A separate module, so a program without PocketBase never gets it in its
-`go.mod`. It also pins the one PocketBase version the applications run.
+`go.mod`. It also sets the lowest PocketBase version an application can use.
 
 | Function | What it does |
 |---|---|
