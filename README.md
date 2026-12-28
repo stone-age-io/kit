@@ -20,7 +20,7 @@ copied.
 |---|---|
 | [`health`](health) | The readiness engine behind `GET /api/ready`: named checks, `ok`/`warn`/`fail`/`skipped`, a cached prober, and `GET /metrics` with an optional token. Lifted from the platform. |
 | [`health/healthtest`](health/healthtest) | `Conform(t, handler)` checks a readiness handler against the shared wire format. Standard library only, so the platform and the Agent can run it against their own engines. |
-| [`natsx`](natsx) | `Connect` with the options a long-running process needs (reconnect forever, keep going through auth errors so a rewritten creds file is picked up after a Revoke), `RegisterService` with the Thing code in `metadata.code`, `PublishEvent` with `Nats-Msg-Id` and a checked `ts`, and a readiness check. |
+| [`natsx`](natsx) | `Connect` with the options a long-running process needs (reconnect forever, keep going through auth errors so a rewritten creds file is picked up after a Revoke), `RegisterService` with the Thing code in `metadata.code`, `PublishEvent` with `Nats-Msg-Id` and a checked `ts`, `Sized` for accounts that refuse a stream without a maximum size, and a readiness check. |
 | [`subjects`](subjects) | The subject grammar `{app}.{scope}.{channel}.{rest}`: the four channels, a safe `Join`, one `Filter` per channel, `Split`, and `Disjoint` for a test over every stream filter. |
 | [`credskeeper`](credskeeper) | Keeps one Thing's NATS creds file current from the platform: sign in once, renew the session, download only on a change, and enroll a device-held key when the identity has one. An application runs it in its own process ([ADR 0009](https://github.com/stone-age-io/platform-docs/blob/main/docs/decisions/0009-thing-credentials-in-kit.md)); the [creds-keeper](https://github.com/stone-age-io/services/blob/main/docs/creds-keeper.md) binary runs it for programs that cannot link Go. |
 | [`codes`](codes) | The platform's organization and Thing/Location code patterns, pinned by tests, and `Equal` for a person's case-insensitive lookup. |
@@ -46,6 +46,8 @@ A separate module, so a program without PocketBase never gets it in its
   code stays in the Agent ([ADR 0009](https://github.com/stone-age-io/platform-docs/blob/main/docs/decisions/0009-thing-credentials-in-kit.md) §5).
 - **Wrappers over JetStream.** Creating a stream or binding a bucket is one
   call in `nats.go/jetstream`. A wrapper would add a layer and nothing else.
+  `natsx.Sized` is not one: it decides the size, and the application still
+  makes the call.
 - **An application's own subjects, config loader or lifecycle.** The kit has no
   `kit.Run()`. Each package is a few functions an application calls from its
   own `main`.

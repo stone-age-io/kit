@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.0 — 2026-12-27
+
+- `natsx`: `Sized` creates or updates a stream or bucket, and gives it a maximum
+  size only when the account refuses one without, as Synadia Cloud does. A
+  stream that already has a size keeps it.
+
 ## v0.3.0 — 2026-12-18
 
 - `credskeeper`: `Keeper.Get(ctx, path, out)` reads a platform route as the
