@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.0 — 2026-12-29
+
+- `codes`: `New(prefix, taken)` generates a code such as `CA-9KD-4PX`, or
+  `9KD-4PX` with no prefix, and tries again while `taken` says that the
+  application already has it. Moved from the platform, so access control and the
+  kiosk can give a person a code the same way (ADR 0013 in platform-docs).
+
 ## v0.4.0 — 2026-12-27
 
 - `natsx`: `Sized` creates or updates a stream or bucket, and gives it a maximum

@@ -23,7 +23,7 @@ copied.
 | [`natsx`](natsx) | `Connect` with the options a long-running process needs (reconnect forever, keep going through auth errors so a rewritten creds file is picked up after a Revoke), `RegisterService` with the Thing code in `metadata.code`, `PublishEvent` with `Nats-Msg-Id` and a checked `ts`, `Sized` for accounts that refuse a stream without a maximum size, and a readiness check. |
 | [`subjects`](subjects) | The subject grammar `{app}.{scope}.{channel}.{rest}`: the four channels, a safe `Join`, one `Filter` per channel, `Split`, and `Disjoint` for a test over every stream filter. |
 | [`credskeeper`](credskeeper) | Keeps one Thing's NATS creds file current from the platform: sign in once, renew the session, download only on a change, and enroll a device-held key when the identity has one. An application runs it in its own process ([ADR 0009](https://github.com/stone-age-io/platform-docs/blob/main/docs/decisions/0009-thing-credentials-in-kit.md)); the [creds-keeper](https://github.com/stone-age-io/services/blob/main/docs/creds-keeper.md) binary runs it for programs that cannot link Go. |
-| [`codes`](codes) | The platform's organization and Thing/Location code patterns, pinned by tests, and `Equal` for a person's case-insensitive lookup. |
+| [`codes`](codes) | The platform's organization and Thing/Location code patterns, pinned by tests, `New` to generate a code for a Thing, a Location or a person, and `Equal` for a person's case-insensitive lookup. |
 | [`version`](version) | The build version from the toolchain's build info, its semver form for NATS service discovery, and any dependency's version. |
 
 ### `github.com/stone-age-io/kit/pbx`

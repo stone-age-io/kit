@@ -1,6 +1,6 @@
-// Package codes checks and compares the codes the platform issues. Ids are for
-// storage and codes are for addressing (ADR 0002): a code is the same in the
-// platform, in every application, in a subject and on a printed label.
+// Package codes generates, checks and compares codes. Ids are for storage and
+// codes are for addressing (ADR 0002): a code is the same in the platform, in
+// every application, in a subject and on a printed label.
 //
 // The patterns are copies of the platform's. Tests pin each one to the exact
 // string, so a change shows up in review rather than as a code one side
