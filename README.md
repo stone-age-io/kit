@@ -12,6 +12,12 @@ and the decisions behind it in
 This repository is the code for the parts of that page that would otherwise be
 copied.
 
+## Stability
+
+The kit stays before 1.0, and a minor version can change its Go API. Its users
+are the applications above, which are before 1.0 too. Pin a version if you
+build on it.
+
 ## Packages
 
 ### `github.com/stone-age-io/kit`
